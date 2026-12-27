@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Templates as T
 import qs.common
 
-// One line of a tray menu. `mark` is a glyph such as a check box.
+// One line of a tray menu. `mark` is an icon such as a check box.
 T.Button {
     id: root
 
@@ -28,13 +28,10 @@ T.Button {
         visible: !root.separator
         opacity: root.enabled ? 1 : 0.45
 
-        Text {
+        AppIcon {
             x: 6
             anchors.verticalCenter: parent.verticalCenter
-            text: root.mark
-            color: Theme.text
-            font.family: Theme.iconFont
-            font.pixelSize: 16
+            name: root.mark
         }
         AppIcon {
             x: 6
@@ -51,15 +48,13 @@ T.Button {
             font.pixelSize: Theme.fontNormal
             elide: Text.ElideRight
         }
-        Text {
+        AppIcon {
             anchors.right: parent.right
             anchors.rightMargin: 4
             anchors.verticalCenter: parent.verticalCenter
             visible: root.submenu
-            text: "\u{F0142}"
+            name: "pan-end"
             color: Theme.muted
-            font.family: Theme.iconFont
-            font.pixelSize: 16
         }
     }
 }

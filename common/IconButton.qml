@@ -1,24 +1,24 @@
 import QtQuick
 import QtQuick.Templates as T
 
-// `text` is a glyph from the icon font.
+// Shows the icon `icon.name` of the icon theme.
 T.Button {
     id: root
 
     property bool active: false
-    property int iconSize: 20
+    property int iconSize: 16
 
     implicitWidth: 36
     implicitHeight: 36
     hoverEnabled: true
 
-    contentItem: Text {
-        text: root.text
-        color: root.active ? Theme.accent : root.hovered ? Theme.text : Theme.muted
-        font.family: Theme.iconFont
-        font.pixelSize: root.iconSize
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
+    contentItem: Item {
+        AppIcon {
+            anchors.centerIn: parent
+            implicitSize: root.iconSize
+            name: root.icon.name
+            color: root.active ? Theme.accent : root.hovered ? Theme.text : Theme.muted
+        }
     }
 
     background: Rectangle {

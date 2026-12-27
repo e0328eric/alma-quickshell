@@ -3,11 +3,15 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Widgets
 
-// An icon that another app asked for, as a picture or as a name from the icon theme.
+// An icon from the icon theme, or a picture from another app.
 IconImage {
     id: root
 
-    property string icon
+    // One of the shell's own icons, such as "bluetooth".
+    property string name
+    property color color: Theme.text
+    // What another app asked for, as a picture or as a name from the icon theme.
+    property string icon: name === "" ? "" : `image://icon/${name}-symbolic`
 
     // The name, when it is only a name. Themes may lack it, or have just the
     // symbolic version.
@@ -21,11 +25,13 @@ IconImage {
     source: _found
     visible: !missing
 
-    // Symbolic icons have one dark color and are meant to be recolored.
+    // Symbolic icons are meant to be recolored. Contrast and brightness first turn every
+    // color in them white.
     layer.enabled: _found.endsWith("-symbolic")
     layer.effect: MultiEffect {
-        brightness: 1
+        contrast: -1
+        brightness: 0.5
         colorization: 1
-        colorizationColor: Theme.text
+        colorizationColor: root.color
     }
 }

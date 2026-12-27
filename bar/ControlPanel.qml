@@ -35,7 +35,7 @@ MenuWindow {
     // An icon to click, a slider and the number.
     component LevelRow: RowLayout {
         id: row
-        property alias icon: button.text
+        property alias icon: button.icon.name
         property alias slider: slider
         signal iconClicked()
 
@@ -117,13 +117,12 @@ MenuWindow {
                     radius: 4
                     color: Theme.hover
 
-                    Text {
+                    AppIcon {
                         anchors.centerIn: parent
                         visible: cover.status !== Image.Ready
-                        text: "\u{F0387}"
+                        implicitSize: 24
+                        name: "audio-x-generic"
                         color: Theme.muted
-                        font.family: Theme.iconFont
-                        font.pixelSize: 28
                     }
                     Image {
                         id: cover
@@ -204,27 +203,26 @@ MenuWindow {
 
                 PlayerButton {
                     visible: root.player?.shuffleSupported ?? false
-                    text: "\u{F049D}"
-                    iconSize: 16
+                    icon.name: "media-playlist-shuffle"
                     active: root.player?.shuffle ?? false
                     Accessible.name: "Shuffle"
                     onClicked: root.player.shuffle = !root.player.shuffle
                 }
                 PlayerButton {
-                    text: "\u{F04AE}"
+                    icon.name: "media-skip-backward"
                     enabled: root.player?.canGoPrevious ?? false
                     Accessible.name: "Previous"
                     onClicked: root.player.previous()
                 }
                 PlayerButton {
-                    text: root.player?.isPlaying ? "\u{F03E4}" : "\u{F040A}"
-                    iconSize: 28
+                    icon.name: root.player?.isPlaying ? "media-playback-pause" : "media-playback-start"
+                    iconSize: 20
                     enabled: root.player?.canTogglePlaying ?? false
                     Accessible.name: "Play or pause"
                     onClicked: root.player.togglePlaying()
                 }
                 PlayerButton {
-                    text: "\u{F04AD}"
+                    icon.name: "media-skip-forward"
                     enabled: root.player?.canGoNext ?? false
                     Accessible.name: "Next"
                     onClicked: root.player.next()
@@ -233,8 +231,7 @@ MenuWindow {
                 PlayerButton {
                     readonly property int loop: root.player?.loopState ?? MprisLoopState.None
                     visible: root.player?.loopSupported ?? false
-                    text: loop === MprisLoopState.Track ? "\u{F0458}" : "\u{F0456}"
-                    iconSize: 16
+                    icon.name: loop === MprisLoopState.Track ? "media-playlist-repeat-song" : "media-playlist-repeat"
                     active: loop !== MprisLoopState.None
                     Accessible.name: "Repeat"
                     onClicked: root.player.loopState = loop === MprisLoopState.None ? MprisLoopState.Playlist
@@ -302,7 +299,7 @@ MenuWindow {
                         text: `Brightness - ${monitor.name}`
                     }
                     LevelRow {
-                        icon: "\u{F00DF}"
+                        icon: "display-brightness"
                         slider.from: Brightness.lowest
                         slider.value: Brightness.levelOf(monitor.modelData.name)
                         slider.wheelStep: Brightness.options.step / 100

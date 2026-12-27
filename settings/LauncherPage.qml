@@ -65,7 +65,7 @@ Flickable {
                     implicitWidth: 28
                     implicitHeight: 30
                     iconSize: 14
-                    text: "\u{F0156}"
+                    icon.name: "window-close"
                     Accessible.name: "Remove " + name.text
                     onClicked: entries.changed(entries.values.filter(v => v !== entry.modelData))
                 }
@@ -287,7 +287,7 @@ Flickable {
                     }
                     IconButton {
                         iconSize: 16
-                        text: "\u{F0156}"
+                        icon.name: "window-close"
                         Accessible.name: "Remove " + (site.info?.name ?? "")
                         onClicked: page.options.web.sites = page.options.web.sites.filter((s, i) => i !== site.index)
                     }

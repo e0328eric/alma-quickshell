@@ -39,6 +39,7 @@ PopupWindow {
         anchors.centerIn: parent
         width: parent.width - 20
         text: root.text
+        textFormat: Text.PlainText
         color: Theme.text
         font.pixelSize: Theme.fontNormal
         elide: Text.ElideRight

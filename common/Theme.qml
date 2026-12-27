@@ -26,6 +26,6 @@ Singleton {
     readonly property int fontNormal: 14
     readonly property int fontTitle: 22
 
-    // Icons are glyphs from this font.
+    // Icons in the launcher and the settings are glyphs from this font.
     readonly property string iconFont: "Symbols Nerd Font"
 }

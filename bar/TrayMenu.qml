@@ -43,7 +43,7 @@ MenuWindow {
         TrayMenuRow {
             visible: root.path.length > 0
             text: root.path[root.path.length - 1]?.text ?? ""
-            mark: "\u{F0141}"
+            mark: "pan-start"
             onClicked: root.path = root.path.slice(0, -1)
         }
 
@@ -62,8 +62,8 @@ MenuWindow {
                     if (!modelData || modelData.buttonType === QsMenuButtonType.None) return ""
                     const on = modelData.checkState === Qt.Checked
                     if (modelData.buttonType === QsMenuButtonType.RadioButton)
-                        return on ? "\u{F043E}" : "\u{F043D}"
-                    return on ? "\u{F0132}" : "\u{F0131}"
+                        return on ? "radio-checked" : "radio"
+                    return on ? "checkbox-checked" : "checkbox"
                 }
                 onClicked: {
                     if (submenu) {

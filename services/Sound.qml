@@ -35,11 +35,9 @@ Singleton {
 
     function iconOf(node) {
         const audio = node?.audio
-        if (!audio) return "\u{F0581}"
-        const silent = audio.muted || audio.volume === 0
-        if (node === input) return silent ? "\u{F036D}" : "\u{F036C}"
-        if (silent) return "\u{F0581}"
-        return audio.volume < 0.34 ? "\u{F057F}" : audio.volume < 0.67 ? "\u{F0580}" : "\u{F057E}"
+        const silent = !audio || audio.muted || audio.volume === 0
+        if (audio && node === input) return `microphone-sensitivity-${silent ? "muted" : "high"}`
+        return `audio-volume-${silent ? "muted" : audio.volume < 0.34 ? "low" : audio.volume < 0.67 ? "medium" : "high"}`
     }
 
     function setVolume(node, volume) {

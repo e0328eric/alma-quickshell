@@ -58,15 +58,26 @@ PanelWindow {
             Layout.bottomMargin: 4
         }
 
+        Wifi {
+            Layout.alignment: Qt.AlignHCenter
+            implicitWidth: Theme.barButton
+            implicitHeight: Theme.barButton
+        }
+
+        BluetoothButton {
+            Layout.alignment: Qt.AlignHCenter
+            implicitWidth: Theme.barButton
+            implicitHeight: Theme.barButton
+        }
+
         // Pauses and resumes what is playing.
         IconButton {
             id: playButton
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: Theme.barButton
             implicitHeight: Theme.barButton
-            iconSize: 16
             visible: Sound.player !== null
-            text: Sound.player?.isPlaying ? "\u{F03E4}" : "\u{F040A}"
+            icon.name: Sound.player?.isPlaying ? "media-playback-pause" : "media-playback-start"
             Accessible.name: "Play or pause"
             onClicked: Sound.player.togglePlaying()
 
@@ -84,8 +95,7 @@ PanelWindow {
             Layout.bottomMargin: 4
             implicitWidth: Theme.barButton
             implicitHeight: Theme.barButton
-            iconSize: 16
-            text: Sound.iconOf(Sound.output)
+            icon.name: Sound.iconOf(Sound.output)
             active: controls.visible
             Accessible.name: "Sound and brightness"
             onClicked: controls.open()
@@ -110,23 +120,17 @@ PanelWindow {
             id: battery
 
             readonly property real level: UPower.displayDevice?.percentage ?? 0
-            // From empty to full, in steps of 10%. The second set has a bolt.
-            readonly property var icons: UPower.onBattery
-                ? ["\u{F008E}", "\u{F007A}", "\u{F007B}", "\u{F007C}", "\u{F007D}", "\u{F007E}",
-                    "\u{F007F}", "\u{F0080}", "\u{F0081}", "\u{F0082}", "\u{F0079}"]
-                : ["\u{F089F}", "\u{F089C}", "\u{F0086}", "\u{F0087}", "\u{F0088}", "\u{F089D}",
-                    "\u{F0089}", "\u{F089E}", "\u{F008A}", "\u{F008B}", "\u{F0085}"]
+            // There is an icon for every 10%.
+            readonly property int step: Math.round(level * 10) * 10
 
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: 4
             visible: UPower.displayDevice?.isLaptopBattery ?? false
 
-            Text {
+            AppIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: battery.icons[Math.round(battery.level * 10)] ?? ""
+                name: `battery-level-${battery.step}${UPower.onBattery ? "" : battery.step === 100 ? "-charged" : "-charging"}`
                 color: Theme.muted
-                font.family: Theme.iconFont
-                font.pixelSize: 16
             }
 
             Text {
@@ -143,8 +147,7 @@ PanelWindow {
             Layout.topMargin: 4
             implicitWidth: Theme.barButton
             implicitHeight: Theme.barButton
-            iconSize: 16
-            text: "\u{F0493}"
+            icon.name: "emblem-system"
             active: Ui.settingsOpen
             Accessible.name: "Settings"
             onClicked: Ui.settingsOpen = !Ui.settingsOpen

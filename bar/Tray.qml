@@ -21,8 +21,7 @@ Column {
         visible: root.grouped.length > 0
         implicitWidth: Theme.barButton
         implicitHeight: Theme.barButton
-        iconSize: 18
-        text: "\u{F0142}"
+        icon.name: "pan-end"
         active: group.visible
         Accessible.name: "More background apps"
         onClicked: group.open()

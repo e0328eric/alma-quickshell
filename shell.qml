@@ -1,4 +1,5 @@
-// Where icons that apps ask for by name come from. Read when the shell starts.
+// Where the icons of the bar come from, and those that apps ask for by name. Read when the
+// shell starts.
 //@ pragma IconTheme Adwaita
 import QtQuick
 import Quickshell
@@ -9,6 +10,7 @@ import qs.bar
 import qs.common
 import qs.launcher
 import qs.lock
+import qs.screenshot
 import qs.services
 import qs.settings
 
@@ -81,6 +83,18 @@ ShellRoot {
     IpcHandler {
         target: "lock"
         function lock(): void { Lock.lock() }
+    }
+
+    Screenshot { id: screenshot }
+
+    // qs ipc -p <this folder> call screenshot area
+    // "area" can be switched to a window or a monitor. The others are taken at once.
+    IpcHandler {
+        target: "screenshot"
+        function area(): void { screenshot.take("area") }
+        function window(): void { screenshot.take("window") }
+        function monitor(): void { screenshot.take("monitor") }
+        function full(): void { screenshot.take("full") }
     }
 
     // qs ipc -p <this folder> call volume up

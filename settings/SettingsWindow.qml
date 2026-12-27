@@ -89,7 +89,7 @@ FloatingWindow {
                 font.weight: Font.DemiBold
             }
             IconButton {
-                text: "\u{F0156}"
+                icon.name: "window-close"
                 Accessible.name: "Close"
                 onClicked: Ui.settingsOpen = false
             }

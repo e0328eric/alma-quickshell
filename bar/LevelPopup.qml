@@ -44,13 +44,11 @@ PanelWindow {
         color: Theme.background
         border.color: Theme.line
 
-        Text {
+        AppIcon {
             anchors.verticalCenter: parent.verticalCenter
             x: 18
-            text: root.icon
-            color: Theme.text
-            font.family: Theme.iconFont
-            font.pixelSize: 20
+            implicitSize: 20
+            name: root.icon
         }
 
         Rectangle {

@@ -62,7 +62,7 @@ Singleton {
             const level = levelOf(active) + steps * options.step / 100
             for (const screen of Quickshell.screens)
                 if (options.together || screen.name === active) set(screen.name, level)
-            if (options.popup) Ui.showLevel(active, "\u{F00DF}", levelOf(active))
+            if (options.popup) Ui.showLevel(active, "display-brightness", levelOf(active))
         })
     }
 

@@ -36,13 +36,11 @@ T.ComboBox {
         elide: Text.ElideRight
     }
 
-    indicator: Text {
+    indicator: AppIcon {
         x: root.width - width - 10
         y: (root.height - height) / 2
-        text: "\u{F0140}"
+        name: "pan-down"
         color: Theme.muted
-        font.family: Theme.iconFont
-        font.pixelSize: 16
     }
 
     background: Rectangle {
