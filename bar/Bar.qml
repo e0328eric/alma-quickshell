@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Services.UPower
 import Quickshell.Wayland
 import qs.common
 import qs.services
@@ -102,6 +103,39 @@ PanelWindow {
 
         Clock {
             Layout.alignment: Qt.AlignHCenter
+        }
+
+        // Battery charge. Hidden on computers without a battery.
+        Column {
+            id: battery
+
+            readonly property real level: UPower.displayDevice?.percentage ?? 0
+            // From empty to full, in steps of 10%. The second set has a bolt.
+            readonly property var icons: UPower.onBattery
+                ? ["\u{F008E}", "\u{F007A}", "\u{F007B}", "\u{F007C}", "\u{F007D}", "\u{F007E}",
+                    "\u{F007F}", "\u{F0080}", "\u{F0081}", "\u{F0082}", "\u{F0079}"]
+                : ["\u{F089F}", "\u{F089C}", "\u{F0086}", "\u{F0087}", "\u{F0088}", "\u{F089D}",
+                    "\u{F0089}", "\u{F089E}", "\u{F008A}", "\u{F008B}", "\u{F0085}"]
+
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: 4
+            visible: UPower.displayDevice?.isLaptopBattery ?? false
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: battery.icons[Math.round(battery.level * 10)] ?? ""
+                color: Theme.muted
+                font.family: Theme.iconFont
+                font.pixelSize: 16
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: `${Math.round(battery.level * 100)}%`
+                color: Theme.muted
+                // The largest size at which 100% fits the bar.
+                font.pixelSize: 9
+            }
         }
 
         IconButton {
