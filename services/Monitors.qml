@@ -13,7 +13,7 @@ import "layout.js" as Layout
 // Kept settings belong to the set of monitors that is connected, so home and
 // office each have their own. When a known set appears, its settings return.
 //
-// If config.conf sources monitors.conf, the settings are written there as well, so
+// If mango's config sources monitors.conf, the settings are written there as well, so
 // that mango already has them at login. The shell does not depend on that.
 Singleton {
     id: root
@@ -40,10 +40,23 @@ Singleton {
     property int secondsLeft: 0
     readonly property bool confirming: secondsLeft > 0
 
-    // Whether mango reads monitors.conf.
-    readonly property bool rulesLoaded: /^\s*source(_optional)?\s*=.*monitors\.conf\s*$/m.test(mangoConfig.text())
-    // Rules in config.conf would compete with the ones written here.
-    readonly property bool rulesConflict: /^\s*monitor_rule\s*=/m.test(mangoConfig.text())
+    // mango only reads config.toml when there is no config.conf.
+    readonly property bool usesToml: {
+        confFile.text() // waits until it is known whether the file exists
+        return !confFile.loaded
+    }
+    // Without comments. A # inside quotes doesn't start one.
+    readonly property string _toml: tomlFile.text()
+        .replace(/("(?:\\.|[^"\\\n])*"|'[^'\n]*')|#.*/g, (all, quoted) => quoted ?? "")
+
+    // Whether mango reads monitors.conf. In TOML, `source` can be a list.
+    readonly property bool rulesLoaded: usesToml
+        ? /^\s*source(_optional)?\s*=\s*(\[[^\]]*)?["'][^"'\n]*monitors\.conf["']/m.test(_toml)
+        : /^\s*source(_optional)?\s*=.*monitors\.conf\s*$/m.test(confFile.text())
+    // Rules in mango's config would compete with the ones written here.
+    readonly property bool rulesConflict: usesToml
+        ? /^\s*(\[+\s*(rule\.)?monitor_rule\s*\]|monitor_rule\s*=)/m.test(_toml)
+        : /^\s*monitor_rule\s*=/m.test(confFile.text())
 
     property var _before: []
     property var _target: []
@@ -416,10 +429,23 @@ Singleton {
     }
 
     FileView {
-        id: mangoConfig
+        id: confFile
         path: root.configDir + "/config.conf"
         blockLoading: true
         watchChanges: true
+        printErrors: false
+        onFileChanged: {
+            reload()
+            mangoReloaded.restart()
+        }
+    }
+
+    FileView {
+        id: tomlFile
+        path: root.configDir + "/config.toml"
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
         onFileChanged: {
             reload()
             mangoReloaded.restart()

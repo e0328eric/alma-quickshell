@@ -35,7 +35,7 @@ Item {
         Notice {
             Layout.fillWidth: true
             visible: !Monitors.toolMissing && Monitors.rulesConflict
-            text: "config.conf has its own monitor_rule lines. Remove them, or they may override what you save here."
+            text: `config.${Monitors.usesToml ? "toml" : "conf"} has its own monitor rules. Remove them, or they may override what you save here.`
         }
 
         RowLayout {
