@@ -1,21 +1,40 @@
 import QtQuick
-import Quickshell.Services.SystemTray
+import Quickshell
 import qs.common
+import qs.services
 
 // One background app. Left-click opens it, right-click shows its menu.
 Item {
     id: root
 
-    required property SystemTrayItem modelData
+    // A SystemTrayItem or an XTrayIcon.
+    required property var modelData
 
     property int size: Theme.barButton
     property int iconSize: 16
     // The app was opened, or its menu has closed.
     signal done()
 
+    readonly property bool old: modelData instanceof XTrayIcon
     readonly property string name: modelData?.tooltipTitle || modelData?.title || modelData?.id || "?"
     width: size
     height: size
+
+    // Old apps draw their own menu, next to the bar when told that the mouse is there.
+    function clickOld(button) {
+        const screen = QsWindow.window.screen
+        const middle = mapToItem(null, 0, height / 2).y
+        modelData.click(button, screen.x + Theme.barWidth + 6, screen.y + middle)
+        // Many of them open with a double click.
+        if (button === Qt.LeftButton) secondClick.restart()
+        else done()
+    }
+
+    Timer {
+        id: secondClick
+        interval: Application.styleHints.mouseDoubleClickInterval
+        onTriggered: root.done()
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -46,13 +65,14 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         onClicked: event => {
             const item = root.modelData
-            if (event.button === Qt.MiddleButton) item.secondaryActivate()
+            if (root.old) root.clickOld(event.button)
+            else if (event.button === Qt.MiddleButton) item.secondaryActivate()
             else if (event.button === Qt.LeftButton && !item.onlyMenu) {
                 item.activate()
                 root.done()
             } else if (item.hasMenu) menu.open()
         }
-        onWheel: event => root.modelData.scroll(event.angleDelta.y, false)
+        onWheel: event => { if (!root.old) root.modelData.scroll(event.angleDelta.y, false) }
     }
 
     Tooltip {

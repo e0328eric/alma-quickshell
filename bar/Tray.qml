@@ -8,9 +8,10 @@ import qs.services
 Column {
     id: root
 
+    readonly property var apps: [...SystemTray.items.values, ...XTray.icons]
     // An app that asks for attention comes out by itself.
     readonly property var grouped: Config.tray.grouped
-        ? SystemTray.items.values.filter(i => i.status !== Status.NeedsAttention) : []
+        ? apps.filter(i => i.status !== Status.NeedsAttention) : []
     // The last app behind the arrow may quit while it is open.
     onGroupedChanged: if (grouped.length === 0) group.visible = false
 
@@ -57,7 +58,7 @@ Column {
     }
 
     Repeater {
-        model: ScriptModel { values: SystemTray.items.values.filter(i => !root.grouped.includes(i)) }
+        model: ScriptModel { values: root.apps.filter(i => !root.grouped.includes(i)) }
         TrayButton {}
     }
 }

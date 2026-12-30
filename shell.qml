@@ -27,6 +27,33 @@ ShellRoot {
         Bar {}
     }
 
+    // Below the menus of old background apps, to close them with a click anywhere else.
+    Variants {
+        model: XTray.menuOpen ? Quickshell.screens : []
+
+        PanelWindow {
+            required property ShellScreen modelData
+
+            screen: modelData
+            anchors {
+                left: true
+                right: true
+                top: true
+                bottom: true
+            }
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.namespace: "alma-menu"
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.AllButtons
+                onPressed: event => XTray.leaveMenu(modelData.x + event.x, modelData.y + event.y)
+            }
+        }
+    }
+
     LazyLoader {
         active: Ui.settingsOpen
         SettingsWindow {}
