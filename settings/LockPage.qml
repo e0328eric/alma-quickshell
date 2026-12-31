@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Services.UPower
 import qs.common
 import qs.lock
 import qs.services
@@ -9,14 +10,7 @@ ColumnLayout {
     id: page
 
     readonly property var options: Config.lock
-
-    // Choices in minutes, with one for a value typed into settings.json.
-    function minutes(now) {
-        const list = [1, 2, 5, 10, 15, 30, 60]
-        if (now > 0 && !list.includes(now)) list.push(now)
-        return [{ label: "Never", value: 0 }].concat(list.map(n =>
-            ({ label: n === 1 ? "After 1 minute" : n === 60 ? "After 1 hour" : `After ${n} minutes`, value: n })))
-    }
+    readonly property bool laptop: UPower.displayDevice?.isLaptopBattery ?? false
 
     spacing: 16
 
@@ -28,8 +22,8 @@ ColumnLayout {
             id: frame
             readonly property var screen: Quickshell.screens[0]
 
-            implicitWidth: 480
-            implicitHeight: 300
+            implicitWidth: 368
+            implicitHeight: 230
             color: Theme.sunken
             clip: true
 
@@ -94,23 +88,32 @@ ColumnLayout {
     RowLayout {
         spacing: 16
 
-        Field {
-            label: "Lock when idle"
-            Dropdown {
-                Layout.fillWidth: true
-                options: page.minutes(page.options.after)
-                value: page.options.after
-                onPicked: v => page.options.after = v
-            }
+        IdleField {
+            label: page.laptop ? "Lock when idle, plugged in" : "Lock when idle"
+            option: "after"
         }
-        Field {
+        IdleField {
+            label: "Lock when idle, on battery"
+            option: "afterOnBattery"
+            visible: page.laptop
+        }
+        IdleField {
             label: "Turn screens off when idle"
-            Dropdown {
-                Layout.fillWidth: true
-                options: page.minutes(page.options.screensOff)
-                value: page.options.screensOff
-                onPicked: v => page.options.screensOff = v
-            }
+            option: "screensOff"
+        }
+    }
+
+    RowLayout {
+        spacing: 16
+
+        IdleField {
+            label: page.laptop ? "Suspend when idle, plugged in" : "Suspend when idle"
+            option: "suspend"
+        }
+        IdleField {
+            label: "Suspend when idle, on battery"
+            option: "suspendOnBattery"
+            visible: page.laptop
         }
         Field {
             label: "Lock before sleep"
@@ -119,6 +122,7 @@ ColumnLayout {
                 checked: page.options.beforeSleep
                 onToggled: page.options.beforeSleep = checked
             }
+            Item { Layout.fillWidth: true } // makes it as wide as the fields above
         }
     }
 

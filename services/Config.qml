@@ -106,6 +106,9 @@ Singleton {
             property JsonObject lock: JsonObject {
                 // Minutes without input. 0 turns them off.
                 property real after: 0
+                property real afterOnBattery: 0
+                property real suspend: 0
+                property real suspendOnBattery: 0
                 property real screensOff: 0
                 property bool beforeSleep: false
                 // wallpaper, picture or plain

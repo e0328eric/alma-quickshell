@@ -3,10 +3,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pam
+import Quickshell.Services.UPower
 import Quickshell.Wayland
 import qs.common
 
-// Locks the screen, checks the password, and does both when nobody is around.
+// Locks the screen, checks the password, and locks or suspends when nobody is around.
 //
 // If the shell dies while locked, mango keeps everything covered. The file below makes
 // a restarted shell lock again, so that the password can be entered.
@@ -125,10 +126,13 @@ Singleton {
     // Away from the computer. Playing a video counts as being there.
     //
     // A new time needs a new monitor: in Quickshell 0.3.2 one whose timeout changes
-    // can stop reporting.
+    // can stop reporting. New ones start counting from zero, so plugging in, unplugging and
+    // waking up all give the whole time again.
+
+    function _wait(minutes) { return minutes > 0 && !asleep ? [minutes] : [] }
 
     Variants {
-        model: root.options.after > 0 ? [root.options.after] : []
+        model: root._wait(UPower.onBattery ? root.options.afterOnBattery : root.options.after)
 
         IdleMonitor {
             required property real modelData
@@ -138,7 +142,17 @@ Singleton {
     }
 
     Variants {
-        model: root.options.screensOff > 0 ? [root.options.screensOff] : []
+        model: root._wait(UPower.onBattery ? root.options.suspendOnBattery : root.options.suspend)
+
+        IdleMonitor {
+            required property real modelData
+            timeout: modelData * 60
+            onIsIdleChanged: if (isIdle) Quickshell.execDetached(["loginctl", "suspend"])
+        }
+    }
+
+    Variants {
+        model: root._wait(root.options.screensOff)
 
         IdleMonitor {
             required property real modelData
@@ -158,38 +172,37 @@ Singleton {
     readonly property string _session: (Quickshell.env("XDG_SESSION_ID") ?? "").replace(/^\d/, d => "_3" + d)
     // Whether the lock is on screen. Sleep waits for this.
     property bool secure: false
-    onSecureChanged: if (secure && logind.sleeping) logind.running = false
+    // Also true just before sleep.
+    property bool asleep: false
 
     Process {
         id: logind
-
-        property bool sleeping: false
-        readonly property var watch: ["gdbus", "monitor", "--system", "--dest", "org.freedesktop.login1"]
-
-        // The inhibitor holds sleep back for a moment, until this process ends.
-        command: root.options.beforeSleep ? ["elogind-inhibit", "--what=sleep", "--mode=delay", "--who=Quickshell",
-            "--why=Lock the screen first", ...watch] : watch
+        command: ["gdbus", "monitor", "--system", "--dest", "org.freedesktop.login1"]
         stdout: SplitParser {
             onRead: line => {
                 if (line.includes(`/session/${root._session}: org.freedesktop.login1.Session.Lock `)) root.lock()
                 else if (line.includes(`/session/${root._session}: org.freedesktop.login1.Session.Unlock `)) root._unlock()
-                else if (root.options.beforeSleep && line.includes("Manager.PrepareForSleep (true")) {
-                    logind.sleeping = true
-                    if (root.secure) logind.running = false
-                    else root.lock()
+                else if (line.includes("Manager.PrepareForSleep (true")) {
+                    root.asleep = true
+                    if (root.options.beforeSleep) root.lock()
+                } else if (line.includes("Manager.PrepareForSleep (false")) {
+                    root.asleep = false
+                    // Opening the lid is no input that would turn them on.
+                    if (state.screensOff) root._screens(true)
                 }
             }
         }
         onExited: {
-            sleeping = false
+            root.asleep = false
             again.start()
         }
     }
 
-    Connections {
-        target: root.options
-        // The timer starts it again, with the new command.
-        function onBeforeSleepChanged() { logind.running = false }
+    // Holds sleep back for a moment, until this process ends.
+    Process {
+        command: ["elogind-inhibit", "--what=sleep", "--mode=delay", "--who=Quickshell",
+            "--why=Lock the screen first", "sleep", "infinity"]
+        running: root.options.beforeSleep && !(root.asleep && root.secure)
     }
 
     Timer {
