@@ -8,18 +8,28 @@ Field {
     id: root
 
     required property string option
-    readonly property real minutes: Config.lock[option]
 
-    Dropdown {
+    NumberField {
+        id: box
         Layout.fillWidth: true
-        options: {
-            // With one for a value typed into settings.json.
-            const list = [1, 2, 5, 10, 15, 30, 60]
-            if (root.minutes > 0 && !list.includes(root.minutes)) list.push(root.minutes)
-            return [{ label: "Never", value: 0 }].concat(list.map(n =>
-                ({ label: n === 1 ? "After 1 minute" : n === 60 ? "After 1 hour" : `After ${n} minutes`, value: n })))
+        // Part of a minute, typed into settings.json, is not the same as never.
+        value: Math.ceil(Config.lock[root.option])
+        validator: RegularExpressionValidator { regularExpression: /\d{1,3}/ }
+        rightPadding: unit.width + 20
+        onEdited: v => Config.lock[root.option] = v
+
+        // Also save without Enter, and show the old value again when left empty.
+        onActiveFocusChanged: if (!activeFocus) commit()
+        Component.onDestruction: commit()
+
+        Text {
+            id: unit
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            text: box.text === "" ? "0 for never" : Number(box.text) === 0 ? "never" : Number(box.text) === 1 ? "minute" : "minutes"
+            color: Theme.muted
+            font.pixelSize: Theme.fontNormal
         }
-        value: root.minutes
-        onPicked: v => Config.lock[root.option] = v
     }
 }
